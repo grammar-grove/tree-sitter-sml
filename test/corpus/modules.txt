@@ -1,0 +1,204 @@
+================================
+Structure with opaque constraint
+================================
+
+structure Foo :> FOO where type t = int =
+struct
+  type t = int
+  structure Bar = Baz.Qux
+end
+
+---
+
+(source_file
+  (structure_strdec
+    (strbind
+      (strid)
+      (wheretype_sigexp
+        (sigid_sigexp
+          (sigid))
+        (longtycon
+          (tycon))
+        (tycon_ty
+          (longtycon
+            (tycon))))
+      (struct_strexp
+        (type_dec
+          (typbind
+            (tycon)
+            (tycon_ty
+              (longtycon
+                (tycon)))))
+        (structure_strdec
+          (strbind
+            (strid)
+            (strid_strexp
+              (longstrid
+                (strid)
+                (strid)))))))))
+
+========================
+Signature specifications
+========================
+
+signature S =
+sig
+  type t
+  eqtype u
+  type v = int
+  val x : t and y : u -> v
+  datatype w = A | B of int
+  datatype z = datatype w
+  exception G of t
+  structure T : sig end
+  include BAR BAZ
+  sharing type t = u
+  sharing T = U
+end
+
+---
+
+(source_file
+  (signature_sigdec
+    (sigbind
+      (sigid)
+      (sig_sigexp
+        (type_spec
+          (typedesc
+            (tycon)))
+        (eqtype_spec
+          (typedesc
+            (tycon)))
+        (type_spec
+          (typbind
+            (tycon)
+            (tycon_ty
+              (longtycon
+                (tycon)))))
+        (val_spec
+          (valdesc
+            (vid)
+            (tycon_ty
+              (longtycon
+                (tycon))))
+          (valdesc
+            (vid)
+            (fn_ty
+              (tycon_ty
+                (longtycon
+                  (tycon)))
+              (tycon_ty
+                (longtycon
+                  (tycon))))))
+        (datatype_spec
+          (datdesc
+            (tycon)
+            (condesc
+              (vid))
+            (condesc
+              (vid)
+              (tycon_ty
+                (longtycon
+                  (tycon))))))
+        (datarepl_spec
+          (tycon)
+          (longtycon
+            (tycon)))
+        (exception_spec
+          (exdesc
+            (vid)
+            (tycon_ty
+              (longtycon
+                (tycon)))))
+        (structure_spec
+          (strdesc
+            (strid)
+            (sig_sigexp)))
+        (include_spec
+          (sigid)
+          (sigid))
+        (sharingtype_spec
+          (longtycon
+            (tycon))
+          (longtycon
+            (tycon)))
+        (sharing_spec
+          (longstrid
+            (strid))
+          (longstrid
+            (strid)))))))
+
+========
+Functors
+========
+
+functor F (structure A : FOO val n : int) : sig end = struct end
+functor G (X : FOO) = struct structure Y = X end
+structure H = F (structure A = Foo val n = 1)
+structure I = let structure J = G (Foo) in J end
+
+---
+
+(source_file
+  (functor_fctdec
+    (fctbind
+      (fctid)
+      (structure_spec
+        (strdesc
+          (strid)
+          (sigid_sigexp
+            (sigid))))
+      (val_spec
+        (valdesc
+          (vid)
+          (tycon_ty
+            (longtycon
+              (tycon)))))
+      (sig_sigexp)
+      (struct_strexp)))
+  (functor_fctdec
+    (fctbind
+      (fctid)
+      (strid)
+      (sigid_sigexp
+        (sigid))
+      (struct_strexp
+        (structure_strdec
+          (strbind
+            (strid)
+            (strid_strexp
+              (longstrid
+                (strid))))))))
+  (structure_strdec
+    (strbind
+      (strid)
+      (fctapp_strexp
+        (fctid)
+        (structure_strdec
+          (strbind
+            (strid)
+            (strid_strexp
+              (longstrid
+                (strid)))))
+        (val_dec
+          (valbind
+            (vid_pat
+              (longvid
+                (vid)))
+            (scon_exp
+              (integer_scon)))))))
+  (structure_strdec
+    (strbind
+      (strid)
+      (let_strexp
+        (structure_strdec
+          (strbind
+            (strid)
+            (fctapp_strexp
+              (fctid)
+              (strid_strexp
+                (longstrid
+                  (strid))))))
+        (strid_strexp
+          (longstrid
+            (strid)))))))

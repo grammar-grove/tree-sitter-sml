@@ -1,0 +1,76 @@
+=============
+Block comment
+=============
+
+(* outer (* inner *) still outer *)
+val x = 1
+
+---
+
+(source_file
+  (block_comment)
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (scon_exp
+        (integer_scon)))))
+
+============
+Line comment
+============
+
+(*) to the end of the line
+val x = 1
+
+---
+
+(source_file
+  (line_comment)
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (scon_exp
+        (integer_scon)))))
+
+===============================================
+Line comment on the last line without a newline
+===============================================
+
+val x = 1
+(*) trailing
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (scon_exp
+        (integer_scon))))
+  (line_comment))
+
+===================================
+Line comment inside a block comment
+===================================
+
+(* a (*) *) b
+*)
+val x = 1
+
+---
+
+(source_file
+  (block_comment)
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (scon_exp
+        (integer_scon)))))

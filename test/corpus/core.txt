@@ -1,0 +1,580 @@
+=================
+Special constants
+=================
+
+val a = (~1, 0xFF, 0w10, 0wx1F, 1.5e~3, 2E3, "s\"\n", #"c")
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (tuple_exp
+        (scon_exp
+          (integer_scon))
+        (scon_exp
+          (integer_scon))
+        (scon_exp
+          (word_scon))
+        (scon_exp
+          (word_scon))
+        (scon_exp
+          (real_scon))
+        (scon_exp
+          (real_scon))
+        (scon_exp
+          (string_scon))
+        (scon_exp
+          (char_scon))))))
+
+==================
+Value declarations
+==================
+
+val x = 1
+val (a, _) = p
+val rec f = fn 0 => 1 | n => n * f (n - 1)
+val {b, c = d, ...} = r
+val op+ = Int.+
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (scon_exp
+        (integer_scon))))
+  (val_dec
+    (valbind
+      (tuple_pat
+        (vid_pat
+          (longvid
+            (vid)))
+        (wildcard_pat))
+      (vid_exp
+        (longvid
+          (vid)))))
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (fn_exp
+        (mrule
+          (scon_pat
+            (integer_scon))
+          (scon_exp
+            (integer_scon)))
+        (mrule
+          (vid_pat
+            (longvid
+              (vid)))
+          (app_exp
+            (vid_exp
+              (longvid
+                (vid)))
+            (vid_exp
+              (longvid
+                (vid)))
+            (vid_exp
+              (longvid
+                (vid)))
+            (paren_exp
+              (app_exp
+                (vid_exp
+                  (longvid
+                    (vid)))
+                (vid_exp
+                  (longvid
+                    (vid)))
+                (scon_exp
+                  (integer_scon)))))))))
+  (val_dec
+    (valbind
+      (record_pat
+        (labvar_patrow
+          (vid))
+        (patrow
+          (lab)
+          (vid_pat
+            (longvid
+              (vid))))
+        (ellipsis_patrow))
+      (vid_exp
+        (longvid
+          (vid)))))
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (vid_exp
+        (longvid
+          (strid)
+          (vid))))))
+
+================
+Function clauses
+================
+
+fun len [] = 0
+  | len (_ :: xs) = 1 + len xs
+
+fun x <+> y = x
+fun (x ++ y) z : int = z
+
+---
+
+(source_file
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid)
+        (list_pat)
+        (scon_exp
+          (integer_scon)))
+      (fmrule
+        (vid)
+        (paren_pat
+          (app_pat
+            (wildcard_pat)
+            (vid_pat
+              (longvid
+                (vid)))
+            (vid_pat
+              (longvid
+                (vid)))))
+        (app_exp
+          (scon_exp
+            (integer_scon))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))))))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid)
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_exp
+          (longvid
+            (vid))))))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid)
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_pat
+          (longvid
+            (vid)))
+        (tycon_ty
+          (longtycon
+            (tycon)))
+        (vid_exp
+          (longvid
+            (vid)))))))
+
+================================
+Datatypes and type abbreviations
+================================
+
+datatype 'a tree = Leaf | Node of 'a tree * 'a
+withtype 'a forest = 'a tree list
+type ('a, 'b) m = ('a * 'b) list -> {x : int}
+datatype d = datatype Other.d
+
+---
+
+(source_file
+  (datatype_dec
+    (datbind
+      (tyvarseq
+        (tyvar))
+      (tycon)
+      (conbind
+        (vid))
+      (conbind
+        (vid)
+        (tuple_ty
+          (tycon_ty
+            (tyseq
+              (tyvar_ty
+                (tyvar)))
+            (longtycon
+              (tycon)))
+          (tyvar_ty
+            (tyvar)))))
+    (typbind
+      (tyvarseq
+        (tyvar))
+      (tycon)
+      (tycon_ty
+        (tyseq
+          (tycon_ty
+            (tyseq
+              (tyvar_ty
+                (tyvar)))
+            (longtycon
+              (tycon))))
+        (longtycon
+          (tycon)))))
+  (type_dec
+    (typbind
+      (tyvarseq
+        (tyvar)
+        (tyvar))
+      (tycon)
+      (fn_ty
+        (tycon_ty
+          (tyseq
+            (tuple_ty
+              (tyvar_ty
+                (tyvar))
+              (tyvar_ty
+                (tyvar))))
+          (longtycon
+            (tycon)))
+        (record_ty
+          (tyrow
+            (lab)
+            (tycon_ty
+              (longtycon
+                (tycon))))))))
+  (datarepl_dec
+    (tycon)
+    (longtycon
+      (strid)
+      (tycon))))
+
+=================================
+Exceptions and local declarations
+=================================
+
+exception E of string and F = E
+local val z = 1 in val w = z end
+abstype q = Q with val y = Q end
+
+---
+
+(source_file
+  (exception_dec
+    (exbind
+      (vid)
+      (tycon_ty
+        (longtycon
+          (tycon))))
+    (exbind
+      (vid)
+      (longvid
+        (vid))))
+  (local_strdec
+    (val_dec
+      (valbind
+        (vid_pat
+          (longvid
+            (vid)))
+        (scon_exp
+          (integer_scon))))
+    (val_dec
+      (valbind
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_exp
+          (longvid
+            (vid))))))
+  (abstype_dec
+    (datbind
+      (tycon)
+      (conbind
+        (vid)))
+    (val_dec
+      (valbind
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_exp
+          (longvid
+            (vid)))))))
+
+===================
+Control expressions
+===================
+
+val _ = if a andalso b orelse c then #1 p else raise Fail "x"
+val _ = while !i < 10 do i := !i + 1
+val _ = (case x of SOME y => y | NONE => 0) handle E => 1
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (wildcard_pat)
+      (cond_exp
+        (disj_exp
+          (conj_exp
+            (vid_exp
+              (longvid
+                (vid)))
+            (vid_exp
+              (longvid
+                (vid))))
+          (vid_exp
+            (longvid
+              (vid))))
+        (app_exp
+          (recordsel_exp
+            (lab))
+          (vid_exp
+            (longvid
+              (vid))))
+        (raise_exp
+          (app_exp
+            (vid_exp
+              (longvid
+                (vid)))
+            (scon_exp
+              (string_scon)))))))
+  (val_dec
+    (valbind
+      (wildcard_pat)
+      (iter_exp
+        (app_exp
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (scon_exp
+            (integer_scon)))
+        (app_exp
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (vid_exp
+            (longvid
+              (vid)))
+          (scon_exp
+            (integer_scon))))))
+  (val_dec
+    (valbind
+      (wildcard_pat)
+      (handle_exp
+        (paren_exp
+          (case_exp
+            (vid_exp
+              (longvid
+                (vid)))
+            (mrule
+              (app_pat
+                (vid_pat
+                  (longvid
+                    (vid)))
+                (vid_pat
+                  (longvid
+                    (vid))))
+              (vid_exp
+                (longvid
+                  (vid))))
+            (mrule
+              (vid_pat
+                (longvid
+                  (vid)))
+              (scon_exp
+                (integer_scon)))))
+        (mrule
+          (vid_pat
+            (longvid
+              (vid)))
+          (scon_exp
+            (integer_scon)))))))
+
+=================================
+Sequences, lists, records and let
+=================================
+
+val v = let val a = 1; val b = 2 in a; b end
+val l = [1, 2] : int list
+val r = {x = 1, y = ()}
+val s = (print "a"; 2)
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (let_exp
+        (val_dec
+          (valbind
+            (vid_pat
+              (longvid
+                (vid)))
+            (scon_exp
+              (integer_scon))))
+        (val_dec
+          (valbind
+            (vid_pat
+              (longvid
+                (vid)))
+            (scon_exp
+              (integer_scon))))
+        (vid_exp
+          (longvid
+            (vid)))
+        (vid_exp
+          (longvid
+            (vid))))))
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (typed_exp
+        (list_exp
+          (scon_exp
+            (integer_scon))
+          (scon_exp
+            (integer_scon)))
+        (tycon_ty
+          (tyseq
+            (tycon_ty
+              (longtycon
+                (tycon))))
+          (longtycon
+            (tycon))))))
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (record_exp
+        (exprow
+          (lab)
+          (scon_exp
+            (integer_scon)))
+        (exprow
+          (lab)
+          (unit_exp)))))
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (sequence_exp
+        (app_exp
+          (vid_exp
+            (longvid
+              (vid)))
+          (scon_exp
+            (string_scon)))
+        (scon_exp
+          (integer_scon))))))
+
+===============================
+Vector expressions and patterns
+===============================
+
+val v = #[1, 2]
+val #[a, b] = v
+fun f #[] = 0 | f _ = 1
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (vec_exp
+        (scon_exp
+          (integer_scon))
+        (scon_exp
+          (integer_scon)))))
+  (val_dec
+    (valbind
+      (vec_pat
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_pat
+          (longvid
+            (vid))))
+      (vid_exp
+        (longvid
+          (vid)))))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid)
+        (vec_pat)
+        (scon_exp
+          (integer_scon)))
+      (fmrule
+        (vid)
+        (wildcard_pat)
+        (scon_exp
+          (integer_scon))))))
+
+============================
+Fixity declarations and open
+============================
+
+infix 6 <+>
+infixr 5 ++
+nonfix ++
+open TextIO A.B
+
+---
+
+(source_file
+  (infix_dec
+    (vid))
+  (infixr_dec
+    (vid))
+  (nonfix_dec
+    (vid))
+  (open_dec
+    (longstrid
+      (strid))
+    (longstrid
+      (strid)
+      (strid))))

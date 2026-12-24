@@ -16,11 +16,13 @@
 const EXTENSIONS = true;
 
 function ifExtElse(ext, resExt, resStd) {
-  if (Array.isArray(EXTENSIONS) ?
-    (Array.isArray(ext) ?
-      ext.some((ext) => EXTENSIONS.includes(ext)) :
-      EXTENSIONS.includes(ext)) :
-    EXTENSIONS) {
+  if (
+    Array.isArray(EXTENSIONS)
+      ? Array.isArray(ext)
+        ? ext.some((ext) => EXTENSIONS.includes(ext))
+        : EXTENSIONS.includes(ext)
+      : EXTENSIONS
+  ) {
     return resExt;
   } else {
     return resStd;
@@ -34,37 +36,25 @@ function ifExtOpt(ext, resExt) {
   return ifExtElse(ext, optional(resExt), blank());
 }
 
-const optBar = ifExtOpt('optBar', '|');
+const optBar = ifExtOpt("optBar", "|");
 
 // ******************************************************** //
 // Regular Expressions for Constants
 // ******************************************************** //
 
-const decDigitRE = '[0-9]';
-const decNumRE = ifExtElse(
-  'extendedNumConst',
-  `${decDigitRE}(?:_*${decDigitRE})*`,
-  `${decDigitRE}+`,
-);
-const hexDigitRE = '[A-Fa-f0-9]';
-const hexNumRE = ifExtElse(
-  'extendedNumConst',
-  `${hexDigitRE}(?:_*${hexDigitRE})*`,
-  `${hexDigitRE}+`,
-);
-const binDigitRE = '[01]';
-const binNumRE = ifExtElse(
-  'extendedNumConst',
-  `${binDigitRE}(?:_*${binDigitRE})*`,
-  `${binDigitRE}+`,
-);
+const decDigitRE = "[0-9]";
+const decNumRE = ifExtElse("extendedNumConst", `${decDigitRE}(?:_*${decDigitRE})*`, `${decDigitRE}+`);
+const hexDigitRE = "[A-Fa-f0-9]";
+const hexNumRE = ifExtElse("extendedNumConst", `${hexDigitRE}(?:_*${hexDigitRE})*`, `${hexDigitRE}+`);
+const binDigitRE = "[01]";
+const binNumRE = ifExtElse("extendedNumConst", `${binDigitRE}(?:_*${binDigitRE})*`, `${binDigitRE}+`);
 const integerConstRE = ifExtElse(
-  'extendedNumConst',
+  "extendedNumConst",
   `~?${decNumRE}|~?0x${hexNumRE}|~?0b${binNumRE}`,
   `~?${decNumRE}|~?0x${hexNumRE}`,
 );
 const wordConstRE = ifExtElse(
-  'extendedNumConst',
+  "extendedNumConst",
   `0w${decNumRE}|0wx${hexNumRE}|0wb${binNumRE}`,
   `0w${decNumRE}|0wx${hexNumRE}`,
 );
@@ -88,16 +78,12 @@ const symbolicIdentRE = /[!%&$#+\-/:<=>?@\\~`^|*]+/.source;
 // "Separated By"
 // ******************************************************** //
 
-const commaSep = {name: 'Comma', token: ','};
-const semicolonSep = {name: 'Semicolon', token: ';'};
+const commaSep = { name: "Comma", token: "," };
+const semicolonSep = { name: "Semicolon", token: ";" };
 
 function mkSepByAux(cnt, pre, sep, elt, pst) {
   if (cnt > 0) {
-    return seq(
-      pre ? sep : blank(),
-      elt,
-      mkSepByAux(cnt - 1, true, sep, elt, pst),
-    );
+    return seq(pre ? sep : blank(), elt, mkSepByAux(cnt - 1, true, sep, elt, pst));
   } else {
     if (pre) {
       if (pst) {
@@ -116,16 +102,18 @@ function mkSepByAux(cnt, pre, sep, elt, pst) {
 }
 
 function mkSepByCntFstLst(sep, elt, cnt, fst, lst) {
-  let optSep = false; let empSep = false;
-  let preSep; let pstSep;
-  if (typeof sep === 'string') {
+  let optSep = false;
+  let empSep = false;
+  let preSep;
+  let pstSep;
+  if (typeof sep === "string") {
     preSep = blank();
     pstSep = blank();
   } else {
-    if (ifExtElse('emp'.concat(sep.name), true, false)) {
+    if (ifExtElse("emp".concat(sep.name), true, false)) {
       empSep = true;
       optSep = true;
-    } else if (ifExtElse('opt'.concat(sep.name), true, false)) {
+    } else if (ifExtElse("opt".concat(sep.name), true, false)) {
       optSep = true;
     }
     sep = sep.token;
@@ -168,7 +156,7 @@ function mkSepByCntFstLst(sep, elt, cnt, fst, lst) {
     };
   } else {
     pst = false;
-  };
+  }
 
   if (fst) {
     if (fst.rqd) {
@@ -181,7 +169,7 @@ function mkSepByCntFstLst(sep, elt, cnt, fst, lst) {
     }
   } else {
     return seq(preSep, mkSepByAux(cnt, false, sep, elt, pst));
-  };
+  }
 }
 
 // function mkSepByCnt(sep, elt, cnt) {
@@ -213,7 +201,7 @@ function mkBrakSepBy1(opn, sep, elt, cls) {
 }
 
 function mkSeqAux(clsSing, clsSep) {
-  return choice(clsSing, mkBrakSepBy1('(', ',', clsSep, ')'));
+  return choice(clsSing, mkBrakSepBy1("(", ",", clsSep, ")"));
 }
 
 function mkSeq(cls) {
@@ -227,18 +215,11 @@ function mkSeq(cls) {
 module.exports = grammar({
   name: "sml",
 
-  extras: $ => [
-    /\s+/,
-    $.block_comment,
-    ...ifExtElse('lineComment', [$.line_comment], []),
-  ],
+  extras: ($) => [/\s+/, $.block_comment, ...ifExtElse("lineComment", [$.line_comment], [])],
 
-  externals: $ => [
-    $.block_comment,
-    $.line_comment,
-  ],
+  externals: ($) => [$.block_comment, $.line_comment],
 
-  supertypes: $ => [
+  supertypes: ($) => [
     $._scon,
     $._exp,
     $._dec,
@@ -253,619 +234,525 @@ module.exports = grammar({
     $._topdec,
   ],
 
-  inline: $ => [
-  ],
+  inline: ($) => [],
 
-  conflicts: $ => [
+  conflicts: ($) => [
     [
       // Two tokens of lookahead required.
       $.wheretype_sigexp,
     ],
   ],
 
-  word: $ => $._alphaAlphaNumeric_ident,
+  word: ($) => $._alphaAlphaNumeric_ident,
 
   reserved: {
-    global: $ => [
+    global: ($) => [
       // Reserved Words Core
-      "abstype", "and", "andalso", "as", "case", "datatype", "do", "else", "end",
-      "exception", "fn", "fun", "handle", "if", "in", "infix", "infixr", "let",
-      "local", "nonfix", "of", "op", "open", "orelse", "raise", "rec", "then",
-      "type", "val", "with", "withtype", "while",
-      ":", "|", /* "=", */ "=>", "->", "#",
+      "abstype",
+      "and",
+      "andalso",
+      "as",
+      "case",
+      "datatype",
+      "do",
+      "else",
+      "end",
+      "exception",
+      "fn",
+      "fun",
+      "handle",
+      "if",
+      "in",
+      "infix",
+      "infixr",
+      "let",
+      "local",
+      "nonfix",
+      "of",
+      "op",
+      "open",
+      "orelse",
+      "raise",
+      "rec",
+      "then",
+      "type",
+      "val",
+      "with",
+      "withtype",
+      "while",
+      ":",
+      "|",
+      /* "=", */ "=>",
+      "->",
+      "#",
       // Reserved Words Modules
-      "eqtype", "functor", "include", "sharing", "sig", "signature", "struct",
-      "structure", "where",
+      "eqtype",
+      "functor",
+      "include",
+      "sharing",
+      "sig",
+      "signature",
+      "struct",
+      "structure",
+      "where",
       ":>",
     ],
   },
 
   rules: {
-    source_file: $ => optional($._program),
+    source_file: ($) => optional($._program),
 
-    comment: $ => choice(
-      $.block_comment,
-      ifExtAlt('lineComment', $.line_comment),
-    ),
+    comment: ($) => choice($.block_comment, ifExtAlt("lineComment", $.line_comment)),
 
     // ******************************************************** //
     // Special Constants
     // ******************************************************** //
 
-    _scon: $ => choice(
-      $.integer_scon,
-      $.word_scon,
-      $.real_scon,
-      $.string_scon,
-      $.char_scon,
-    ),
+    _scon: ($) => choice($.integer_scon, $.word_scon, $.real_scon, $.string_scon, $.char_scon),
 
-    integer_scon: $ => new RegExp(integerConstRE),
-    word_scon: $ => new RegExp(wordConstRE),
-    real_scon: $ => new RegExp(realConstRE),
-    string_scon: $ => new RegExp(stringConstRE),
-    char_scon: $ => new RegExp(charConstRE),
+    integer_scon: ($) => new RegExp(integerConstRE),
+    word_scon: ($) => new RegExp(wordConstRE),
+    real_scon: ($) => new RegExp(realConstRE),
+    string_scon: ($) => new RegExp(stringConstRE),
+    char_scon: ($) => new RegExp(charConstRE),
 
     // ******************************************************** //
     // Identifier Classes (Core)
     // ******************************************************** //
 
-    _alphaAlphaNumeric_ident: $ => new RegExp(alphaAlphaNumericIdentRE),
-    _primeAlphaNumeric_ident: $ => new RegExp(primeAlphaNumericIdentRE),
-    _symbolic_ident: $ => new RegExp(symbolicIdentRE),
+    _alphaAlphaNumeric_ident: ($) => new RegExp(alphaAlphaNumericIdentRE),
+    _primeAlphaNumeric_ident: ($) => new RegExp(primeAlphaNumericIdentRE),
+    _symbolic_ident: ($) => new RegExp(symbolicIdentRE),
 
-    tyvar: $ => choice($._primeAlphaNumeric_ident),
-    tyvarseq: $ => mkSeq($.tyvar),
-    vid: $ => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
-    longvid: $ => seq(repeat(seq($.strid, '.')), $.vid),
-    tycon: $ => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
-    longtycon: $ => seq(repeat(seq($.strid, '.')), $.tycon),
-    lab: $ => choice($._alphaAlphaNumeric_ident, $._symbolic_ident, /[1-9][0-9]*/),
+    tyvar: ($) => choice($._primeAlphaNumeric_ident),
+    tyvarseq: ($) => mkSeq($.tyvar),
+    vid: ($) => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
+    longvid: ($) => seq(repeat(seq($.strid, ".")), $.vid),
+    tycon: ($) => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
+    longtycon: ($) => seq(repeat(seq($.strid, ".")), $.tycon),
+    lab: ($) => choice($._alphaAlphaNumeric_ident, $._symbolic_ident, /[1-9][0-9]*/),
 
     // ******************************************************** //
     // Expressions and Matches (Core)
     // ******************************************************** //
 
-    _atexp: $ => choice(
-      $.scon_exp,
-      $.vid_exp,
-      $.record_exp,
-      $.recordsel_exp,
-      $.unit_exp,
-      $.tuple_exp,
-      $.list_exp,
-      ifExtAlt('vectorExp', $.vec_exp),
-      $.sequence_exp,
-      $.let_exp,
-      $.paren_exp,
-    ),
+    _atexp: ($) =>
+      choice(
+        $.scon_exp,
+        $.vid_exp,
+        $.record_exp,
+        $.recordsel_exp,
+        $.unit_exp,
+        $.tuple_exp,
+        $.list_exp,
+        ifExtAlt("vectorExp", $.vec_exp),
+        $.sequence_exp,
+        $.let_exp,
+        $.paren_exp,
+      ),
 
-    scon_exp: $ => $._scon,
-    vid_exp: $ => seq(optional('op'), $.longvid),
-    record_exp: $ => mkBrakSepByCntFstLst(
-      '{',
-      commaSep,
-      $._exprow, 0,
-      false,
-      ifExtElse('recordExt', {elt: $.ellipsis_exprow, rqd: false}, false),
-      '}',
-    ),
-    _exprow: $ => choice(
-      $.exprow,
-      ifExtAlt('recordExpPun', $.labvar_exprow),
-    ),
-    exprow: $ => seq($.lab, '=', $._exp),
-    labvar_exprow: $ => seq($.vid, optional(seq(':', $._ty))),
-    ellipsis_exprow: $ => seq('...', '=', $._exp),
-    recordsel_exp: $ => seq('#', $.lab),
-    unit_exp: $ => prec(1, seq('(', ')')),
-    tuple_exp: $ => mkBrakSepBy('(', commaSep, $._exp, ')'),
-    list_exp: $ => mkBrakSepByCntFstLst(
-      '[',
-      commaSep,
-      $._exp, 0,
-      false,
-      ifExtElse('listEllipsis', {elt: $.ellipsis_listexp, rqd: false}, false),
-      ']',
-    ),
-    ellipsis_listexp: $ => seq('...', '=', $._exp),
-    vec_exp: $ => mkBrakSepBy('#[', commaSep, $._exp, ']'),
-    sequence_exp: $ => mkBrakSepBy('(', semicolonSep, $._exp, ')'),
-    let_exp: $ => seq(
-      'let',
-      repeat(choice(';', field('dec', $._dec))),
-      'in',
-      mkSepBy1(semicolonSep, field('body', $._exp)),
-      'end',
-    ),
-    paren_exp: $ => prec(1, seq('(', $._exp, ')')),
+    scon_exp: ($) => $._scon,
+    vid_exp: ($) => seq(optional("op"), $.longvid),
+    record_exp: ($) =>
+      mkBrakSepByCntFstLst(
+        "{",
+        commaSep,
+        $._exprow,
+        0,
+        false,
+        ifExtElse("recordExt", { elt: $.ellipsis_exprow, rqd: false }, false),
+        "}",
+      ),
+    _exprow: ($) => choice($.exprow, ifExtAlt("recordExpPun", $.labvar_exprow)),
+    exprow: ($) => seq($.lab, "=", $._exp),
+    labvar_exprow: ($) => seq($.vid, optional(seq(":", $._ty))),
+    ellipsis_exprow: ($) => seq("...", "=", $._exp),
+    recordsel_exp: ($) => seq("#", $.lab),
+    unit_exp: ($) => prec(1, seq("(", ")")),
+    tuple_exp: ($) => mkBrakSepBy("(", commaSep, $._exp, ")"),
+    list_exp: ($) =>
+      mkBrakSepByCntFstLst(
+        "[",
+        commaSep,
+        $._exp,
+        0,
+        false,
+        ifExtElse("listEllipsis", { elt: $.ellipsis_listexp, rqd: false }, false),
+        "]",
+      ),
+    ellipsis_listexp: ($) => seq("...", "=", $._exp),
+    vec_exp: ($) => mkBrakSepBy("#[", commaSep, $._exp, "]"),
+    sequence_exp: ($) => mkBrakSepBy("(", semicolonSep, $._exp, ")"),
+    let_exp: ($) =>
+      seq("let", repeat(choice(";", field("dec", $._dec))), "in", mkSepBy1(semicolonSep, field("body", $._exp)), "end"),
+    paren_exp: ($) => prec(1, seq("(", $._exp, ")")),
 
     // The Definition orders by decreasing precedence
-    _exp: $ => choice(
-      $._atexp,
-      $.app_exp,
-      $.typed_exp,
-      $.conj_exp,
-      $.disj_exp,
-      $.handle_exp,
-      $.raise_exp,
-      $.cond_exp,
-      $.iter_exp,
-      $.case_exp,
-      $.fn_exp,
-    ),
+    _exp: ($) =>
+      choice(
+        $._atexp,
+        $.app_exp,
+        $.typed_exp,
+        $.conj_exp,
+        $.disj_exp,
+        $.handle_exp,
+        $.raise_exp,
+        $.cond_exp,
+        $.iter_exp,
+        $.case_exp,
+        $.fn_exp,
+      ),
 
-    app_exp: $ => prec(10, seq($._atexp, repeat1($._atexp))),
-    typed_exp: $ => prec(9, seq($._exp, ':', $._ty)),
-    conj_exp: $ => prec.left(8, seq($._exp, 'andalso', $._exp)),
-    disj_exp: $ => prec.left(7, seq($._exp, 'orelse', $._exp)),
-    handle_exp: $ => prec(6, seq($._exp, 'handle', $._match)),
-    raise_exp: $ => prec(5, seq('raise', $._exp)),
-    cond_exp: $ => prec.right(4, seq(
-      'if', field('if_exp', $._exp),
-      'then', field('then_exp', $._exp),
-      ifExtElse('optElse',
-        optional(seq('else', field('else_exp', $._exp))),
-        seq('else', field('else_exp', $._exp))),
-    )),
-    iter_exp: $ => prec(3, seq('while', field('while_exp', $._exp), 'do', field('do_exp', $._exp))),
-    case_exp: $ => prec(2, seq('case', $._exp, 'of', $._match)),
-    fn_exp: $ => prec(1, seq('fn', $._match)),
+    app_exp: ($) => prec(10, seq($._atexp, repeat1($._atexp))),
+    typed_exp: ($) => prec(9, seq($._exp, ":", $._ty)),
+    conj_exp: ($) => prec.left(8, seq($._exp, "andalso", $._exp)),
+    disj_exp: ($) => prec.left(7, seq($._exp, "orelse", $._exp)),
+    handle_exp: ($) => prec(6, seq($._exp, "handle", $._match)),
+    raise_exp: ($) => prec(5, seq("raise", $._exp)),
+    cond_exp: ($) =>
+      prec.right(
+        4,
+        seq(
+          "if",
+          field("if_exp", $._exp),
+          "then",
+          field("then_exp", $._exp),
+          ifExtElse(
+            "optElse",
+            optional(seq("else", field("else_exp", $._exp))),
+            seq("else", field("else_exp", $._exp)),
+          ),
+        ),
+      ),
+    iter_exp: ($) => prec(3, seq("while", field("while_exp", $._exp), "do", field("do_exp", $._exp))),
+    case_exp: ($) => prec(2, seq("case", $._exp, "of", $._match)),
+    fn_exp: ($) => prec(1, seq("fn", $._match)),
 
-    _match: $ => prec.right(seq(optBar, mkSepBy1('|', $.mrule))),
-    mrule: $ => seq($._pat, '=>', $._exp),
+    _match: ($) => prec.right(seq(optBar, mkSepBy1("|", $.mrule))),
+    mrule: ($) => seq($._pat, "=>", $._exp),
 
     // ******************************************************** //
     // Declarations and Bindings (Core)
     // ******************************************************** //
 
-    _dec: $ => choice(
-      $._dec_no_local,
-      $.local_dec,
-    ),
-    _dec_no_local: $ => choice(
-      ifExtAlt('doDec', $.do_dec),
-      $.val_dec,
-      $.fun_dec,
-      $.type_dec,
-      $.datatype_dec,
-      $.datarepl_dec,
-      $.abstype_dec,
-      $.exception_dec,
-      // $.local_dec,
-      $.open_dec,
-      $.infix_dec,
-      $.infixr_dec,
-      $.nonfix_dec,
-    ),
-
-    do_dec: $ => seq('do', $._exp),
-
-    val_dec: $ => seq(
-      'val',
-      optional('rec'),
-      optional($.tyvarseq),
-      $._valbind,
-    ),
-    _valbind: $ => mkSepBy1('and', $.valbind),
-    valbind: $ => seq(field('pat', $._pat), '=', field('def', $._exp)),
-
-    fun_dec: $ => seq(
-      'fun',
-      optional($.tyvarseq),
-      $._fvalbind,
-    ),
-    _fvalbind: $ => mkSepBy1('and', $.fvalbind),
-    fvalbind: $ => $._fmatch,
-    _fmatch: $ => seq(optBar, mkSepBy1('|', $.fmrule)),
-    fmrule: $ => seq(
+    _dec: ($) => choice($._dec_no_local, $.local_dec),
+    _dec_no_local: ($) =>
       choice(
-        prec(2, seq(optional('op'), field('name', $.vid), repeat1(field('arg', $._atpat)))),
-        prec(2, seq('(', field('argl', $._atpat), field('name', $.vid), field('argr', $._atpat), ')', repeat(field('arg', $._atpat)))),
-        prec(0, seq(field('argl', $._atpat), field('name', $.vid), field('argr', $._atpat))),
+        ifExtAlt("doDec", $.do_dec),
+        $.val_dec,
+        $.fun_dec,
+        $.type_dec,
+        $.datatype_dec,
+        $.datarepl_dec,
+        $.abstype_dec,
+        $.exception_dec,
+        // $.local_dec,
+        $.open_dec,
+        $.infix_dec,
+        $.infixr_dec,
+        $.nonfix_dec,
       ),
-      optional(seq(':', field('ty', $._ty))),
-      '=',
-      field('def', $._exp),
-    ),
 
-    type_dec: $ => seq('type', $._typbind),
-    _typbind: $ => mkSepBy1('and', $.typbind),
-    typbind: $ => seq(
-      optional($.tyvarseq),
-      field('name', $.tycon),
-      '=',
-      field('def', $._ty),
-    ),
+    do_dec: ($) => seq("do", $._exp),
 
-    datatype_dec: $ => seq(
-      'datatype',
-      $._datbind,
-      optional(seq('withtype', field('withtype', $._typbind))),
-    ),
-    _datbind: $ => mkSepBy1('and', $.datbind),
-    datbind: $ => seq(
-      optional($.tyvarseq),
-      field('name', $.tycon),
-      '=',
-      field('def', $._conbind),
-    ),
-    _conbind: $ => seq(optBar, mkSepBy1('|', $.conbind)),
-    conbind: $ => seq(
-      seq(optional('op'), field('name', $.vid)),
-      optional(seq('of', field('ty', $._ty))),
-    ),
+    val_dec: ($) => seq("val", optional("rec"), optional($.tyvarseq), $._valbind),
+    _valbind: ($) => mkSepBy1("and", $.valbind),
+    valbind: ($) => seq(field("pat", $._pat), "=", field("def", $._exp)),
 
-    datarepl_dec: $ => seq(
-      'datatype',
-      field('name', $.tycon),
-      '=',
-      'datatype',
-      field('def', $.longtycon),
-    ),
-
-    abstype_dec: $ => seq(
-      'abstype',
-      $._datbind,
-      optional(seq('withtype', field('withtype', $._typbind))),
-      'with',
-      repeat(choice(';', field('dec', $._dec))),
-      'end',
-    ),
-
-    exception_dec: $ => seq('exception', $._exbind),
-    _exbind: $ => mkSepBy1('and', $.exbind),
-    exbind: $ => choice(
+    fun_dec: ($) => seq("fun", optional($.tyvarseq), $._fvalbind),
+    _fvalbind: ($) => mkSepBy1("and", $.fvalbind),
+    fvalbind: ($) => $._fmatch,
+    _fmatch: ($) => seq(optBar, mkSepBy1("|", $.fmrule)),
+    fmrule: ($) =>
       seq(
-        seq(optional('op'), field('name', $.vid)),
-        optional(seq('of', field('ty', $._ty))),
+        choice(
+          prec(2, seq(optional("op"), field("name", $.vid), repeat1(field("arg", $._atpat)))),
+          prec(
+            2,
+            seq(
+              "(",
+              field("argl", $._atpat),
+              field("name", $.vid),
+              field("argr", $._atpat),
+              ")",
+              repeat(field("arg", $._atpat)),
+            ),
+          ),
+          prec(0, seq(field("argl", $._atpat), field("name", $.vid), field("argr", $._atpat))),
+        ),
+        optional(seq(":", field("ty", $._ty))),
+        "=",
+        field("def", $._exp),
       ),
+
+    type_dec: ($) => seq("type", $._typbind),
+    _typbind: ($) => mkSepBy1("and", $.typbind),
+    typbind: ($) => seq(optional($.tyvarseq), field("name", $.tycon), "=", field("def", $._ty)),
+
+    datatype_dec: ($) => seq("datatype", $._datbind, optional(seq("withtype", field("withtype", $._typbind)))),
+    _datbind: ($) => mkSepBy1("and", $.datbind),
+    datbind: ($) => seq(optional($.tyvarseq), field("name", $.tycon), "=", field("def", $._conbind)),
+    _conbind: ($) => seq(optBar, mkSepBy1("|", $.conbind)),
+    conbind: ($) => seq(seq(optional("op"), field("name", $.vid)), optional(seq("of", field("ty", $._ty)))),
+
+    datarepl_dec: ($) => seq("datatype", field("name", $.tycon), "=", "datatype", field("def", $.longtycon)),
+
+    abstype_dec: ($) =>
       seq(
-        seq(optional('op'), field('name', $.vid)),
-        '=',
-        seq(optional('op'), field('def', $.longvid)),
+        "abstype",
+        $._datbind,
+        optional(seq("withtype", field("withtype", $._typbind))),
+        "with",
+        repeat(choice(";", field("dec", $._dec))),
+        "end",
       ),
-    ),
 
-    local_dec: $ => seq(
-      'local',
-      repeat(choice(';', field('dec', $._dec))),
-      'in',
-      repeat(choice(';', field('body', $._dec))),
-      'end',
-    ),
+    exception_dec: ($) => seq("exception", $._exbind),
+    _exbind: ($) => mkSepBy1("and", $.exbind),
+    exbind: ($) =>
+      choice(
+        seq(seq(optional("op"), field("name", $.vid)), optional(seq("of", field("ty", $._ty)))),
+        seq(seq(optional("op"), field("name", $.vid)), "=", seq(optional("op"), field("def", $.longvid))),
+      ),
 
-    open_dec: $ => seq('open', repeat1($.longstrid)),
+    local_dec: ($) =>
+      seq("local", repeat(choice(";", field("dec", $._dec))), "in", repeat(choice(";", field("body", $._dec))), "end"),
 
-    infix_dec: $ => seq('infix', optional(/[0-9]/), repeat1($.vid)),
-    infixr_dec: $ => seq('infixr', optional(/[0-9]/), repeat1($.vid)),
-    nonfix_dec: $ => seq('nonfix', repeat1($.vid)),
+    open_dec: ($) => seq("open", repeat1($.longstrid)),
+
+    infix_dec: ($) => seq("infix", optional(/[0-9]/), repeat1($.vid)),
+    infixr_dec: ($) => seq("infixr", optional(/[0-9]/), repeat1($.vid)),
+    nonfix_dec: ($) => seq("nonfix", repeat1($.vid)),
 
     // ******************************************************** //
     // Patterns (Core)
     // ******************************************************** //
 
-    _atpat: $ => choice(
-      $.wildcard_pat,
-      $.scon_pat,
-      $.vid_pat,
-      $.record_pat,
-      $.unit_pat,
-      $.tuple_pat,
-      $.list_pat,
-      ifExtAlt('vectorPat', $.vec_pat),
-      $.paren_pat,
-    ),
+    _atpat: ($) =>
+      choice(
+        $.wildcard_pat,
+        $.scon_pat,
+        $.vid_pat,
+        $.record_pat,
+        $.unit_pat,
+        $.tuple_pat,
+        $.list_pat,
+        ifExtAlt("vectorPat", $.vec_pat),
+        $.paren_pat,
+      ),
 
-    wildcard_pat: $ => '_',
-    scon_pat: $ => $._scon,
-    vid_pat: $ => seq(optional('op'), $.longvid),
-    record_pat: $ => mkBrakSepByCntFstLst(
-      '{',
-      commaSep,
-      $._patrow, 0,
-      false,
-      {elt: $.ellipsis_patrow, rqd: false},
-      '}',
-    ),
-    _patrow: $ => choice($.patrow, $.labvar_patrow),
-    patrow: $ => seq($.lab, '=', $._pat),
-    labvar_patrow: $ => seq(
-      $.vid,
-      optional(seq(':', $._ty)),
-      optional(seq('as', $._pat)),
-    ),
-    ellipsis_patrow: $ => seq('...', ifExtOpt('recordExt', seq('=', $._pat))),
-    unit_pat: $ => prec(1, seq('(', ')')),
-    tuple_pat: $ => mkBrakSepBy('(', commaSep, $._pat, ')'),
-    list_pat: $ => mkBrakSepByCntFstLst(
-      '[',
-      commaSep,
-      $._pat, 0,
-      false,
-      ifExtElse('listEllipsis', {elt: $.ellipsis_listpat, rqd: false}, false),
-      ']'),
-    ellipsis_listpat: $ => seq('...', '=', $._pat),
-    vec_pat: $ => mkBrakSepBy('#[', commaSep, $._pat, ')'),
-    paren_pat: $ => prec(1, seq('(', $._pat, ')')),
+    wildcard_pat: ($) => "_",
+    scon_pat: ($) => $._scon,
+    vid_pat: ($) => seq(optional("op"), $.longvid),
+    record_pat: ($) =>
+      mkBrakSepByCntFstLst("{", commaSep, $._patrow, 0, false, { elt: $.ellipsis_patrow, rqd: false }, "}"),
+    _patrow: ($) => choice($.patrow, $.labvar_patrow),
+    patrow: ($) => seq($.lab, "=", $._pat),
+    labvar_patrow: ($) => seq($.vid, optional(seq(":", $._ty)), optional(seq("as", $._pat))),
+    ellipsis_patrow: ($) => seq("...", ifExtOpt("recordExt", seq("=", $._pat))),
+    unit_pat: ($) => prec(1, seq("(", ")")),
+    tuple_pat: ($) => mkBrakSepBy("(", commaSep, $._pat, ")"),
+    list_pat: ($) =>
+      mkBrakSepByCntFstLst(
+        "[",
+        commaSep,
+        $._pat,
+        0,
+        false,
+        ifExtElse("listEllipsis", { elt: $.ellipsis_listpat, rqd: false }, false),
+        "]",
+      ),
+    ellipsis_listpat: ($) => seq("...", "=", $._pat),
+    vec_pat: ($) => mkBrakSepBy("#[", commaSep, $._pat, "]"),
+    paren_pat: ($) => prec(1, seq("(", $._pat, ")")),
 
     // The Definition orders by decreasing precedence
-    _pat: $ => choice(
-      $._atpat,
-      $.app_pat,
-      $.typed_pat,
-      ifExtElse('conjPat', $.conj_pat, $.as_pat),
-      ifExtAlt(['orPat', 'disjPat'], $.disj_pat),
-    ),
+    _pat: ($) =>
+      choice(
+        $._atpat,
+        $.app_pat,
+        $.typed_pat,
+        ifExtElse("conjPat", $.conj_pat, $.as_pat),
+        ifExtAlt(["orPat", "disjPat"], $.disj_pat),
+      ),
 
-    app_pat: $ => prec(4, seq($._atpat, repeat1($._atpat))),
-    typed_pat: $ => prec(3, seq($._pat, ':', $._ty)),
-    as_pat: $ => prec.right(2, seq(optional('op'), $.vid, optional(seq(':', $._ty)), 'as', $._pat)),
-    conj_pat: $ => prec.right(2, seq($._pat, 'as', $._pat)),
-    disj_pat: $ => prec.left(1, seq($._pat, '|', $._pat)),
+    app_pat: ($) => prec(4, seq($._atpat, repeat1($._atpat))),
+    typed_pat: ($) => prec(3, seq($._pat, ":", $._ty)),
+    as_pat: ($) => prec.right(2, seq(optional("op"), $.vid, optional(seq(":", $._ty)), "as", $._pat)),
+    conj_pat: ($) => prec.right(2, seq($._pat, "as", $._pat)),
+    disj_pat: ($) => prec.left(1, seq($._pat, "|", $._pat)),
 
     // ******************************************************** //
     // Type expressions (Core)
     // ******************************************************** //
 
-    _ty: $ => $._fn_ty,
-    tyseq: $ => mkSeqAux($._atty, $._ty),
+    _ty: ($) => $._fn_ty,
+    tyseq: ($) => mkSeqAux($._atty, $._ty),
 
-    _fn_ty: $ => choice($.fn_ty, $._tuple_ty),
-    fn_ty: $ => seq($._tuple_ty, '->', $._fn_ty),
+    _fn_ty: ($) => choice($.fn_ty, $._tuple_ty),
+    fn_ty: ($) => seq($._tuple_ty, "->", $._fn_ty),
 
-    _tuple_ty: $ => choice($.tuple_ty, $._paren_ty),
-    tuple_ty: $ => mkSepBy2('*', $._paren_ty),
+    _tuple_ty: ($) => choice($.tuple_ty, $._paren_ty),
+    tuple_ty: ($) => mkSepBy2("*", $._paren_ty),
 
-    _paren_ty: $ => choice($.paren_ty, $._atty),
-    paren_ty: $ => seq('(', $._ty, ')'),
+    _paren_ty: ($) => choice($.paren_ty, $._atty),
+    paren_ty: ($) => seq("(", $._ty, ")"),
 
-    _atty: $ => choice(
-      $.tyvar_ty,
-      $.record_ty,
-      $.tycon_ty,
-    ),
+    _atty: ($) => choice($.tyvar_ty, $.record_ty, $.tycon_ty),
 
-    tyvar_ty: $ => $.tyvar,
-    record_ty: $ => mkBrakSepByCntFstLst(
-      '{',
-      commaSep,
-      $.tyrow, 0,
-      false,
-      ifExtElse('recordExt', {elt: $.ellipsis_tyrow, rqd: false}, false),
-      '}',
-    ),
-    tyrow: $ => seq($.lab, ':', $._ty),
-    ellipsis_tyrow: $ => seq('...', ':', $._ty),
-    tycon_ty: $ => seq(
-      optional($.tyseq),
-      $.longtycon,
-    ),
+    tyvar_ty: ($) => $.tyvar,
+    record_ty: ($) =>
+      mkBrakSepByCntFstLst(
+        "{",
+        commaSep,
+        $.tyrow,
+        0,
+        false,
+        ifExtElse("recordExt", { elt: $.ellipsis_tyrow, rqd: false }, false),
+        "}",
+      ),
+    tyrow: ($) => seq($.lab, ":", $._ty),
+    ellipsis_tyrow: ($) => seq("...", ":", $._ty),
+    tycon_ty: ($) => seq(optional($.tyseq), $.longtycon),
 
     // ******************************************************** //
     // Identifier Classes (Modules)
     // ******************************************************** //
 
-    strid: $ => choice($._alphaAlphaNumeric_ident),
-    longstrid: $ => seq(repeat(seq($.strid, '.')), $.strid),
-    sigid: $ => choice($._alphaAlphaNumeric_ident),
-    fctid: $ => choice($._alphaAlphaNumeric_ident),
+    strid: ($) => choice($._alphaAlphaNumeric_ident),
+    longstrid: ($) => seq(repeat(seq($.strid, ".")), $.strid),
+    sigid: ($) => choice($._alphaAlphaNumeric_ident),
+    fctid: ($) => choice($._alphaAlphaNumeric_ident),
 
     // ******************************************************** //
     // Structure Expressions (Modules)
     // ******************************************************** //
 
-    _strexp: $ => choice(
-      $.struct_strexp,
-      $.strid_strexp,
-      $.constr_strexp,
-      $.fctapp_strexp,
-      $.let_strexp,
-    ),
+    _strexp: ($) => choice($.struct_strexp, $.strid_strexp, $.constr_strexp, $.fctapp_strexp, $.let_strexp),
 
-    struct_strexp: $ => seq(
-      'struct',
-      repeat(choice(';', field('strdec', $._strdec))),
-      'end',
-    ),
-    strid_strexp: $ => $.longstrid,
-    constr_strexp: $ => seq($._strexp, choice(':', ':>'), $._sigexp),
-    fctapp_strexp: $ => seq(
-      field('name', $.fctid),
-      '(',
-      field('arg',
-        choice(
-          $._strexp,
-          repeat(choice(';', $._strdec)),
-        ),
+    struct_strexp: ($) => seq("struct", repeat(choice(";", field("strdec", $._strdec))), "end"),
+    strid_strexp: ($) => $.longstrid,
+    constr_strexp: ($) => seq($._strexp, choice(":", ":>"), $._sigexp),
+    fctapp_strexp: ($) =>
+      seq(field("name", $.fctid), "(", field("arg", choice($._strexp, repeat(choice(";", $._strdec)))), ")"),
+    let_strexp: ($) => seq("let", repeat(choice(";", field("dec", $._strdec))), "in", field("body", $._strexp), "end"),
+
+    _strdec: ($) => choice($._dec_no_local, $.structure_strdec, $.local_strdec),
+
+    structure_strdec: ($) => seq("structure", $._strbind),
+    _strbind: ($) => mkSepBy1("and", $.strbind),
+    strbind: ($) =>
+      seq(
+        field("name", $.strid),
+        optional(seq(choice(":", ":>"), field("sig", $._sigexp))),
+        "=",
+        field("def", $._strexp),
       ),
-      ')',
-    ),
-    let_strexp: $ => seq(
-      'let',
-      repeat(choice(';', field('dec', $._strdec))),
-      'in',
-      field('body', $._strexp),
-      'end',
-    ),
 
-    _strdec: $ => choice(
-      $._dec_no_local,
-      $.structure_strdec,
-      $.local_strdec,
-    ),
-
-    structure_strdec: $ => seq('structure', $._strbind),
-    _strbind: $ => mkSepBy1('and', $.strbind),
-    strbind: $ => seq(
-      field('name', $.strid),
-      optional(seq(choice(':', ':>'), field('sig', $._sigexp))),
-      '=',
-      field('def', $._strexp),
-    ),
-
-    local_strdec: $ => seq(
-      'local',
-      repeat(choice(';', field('dec', $._strdec))),
-      'in',
-      repeat(choice(';', field('body', $._strdec))),
-      'end',
-    ),
+    local_strdec: ($) =>
+      seq(
+        "local",
+        repeat(choice(";", field("dec", $._strdec))),
+        "in",
+        repeat(choice(";", field("body", $._strdec))),
+        "end",
+      ),
 
     // ******************************************************** //
     // Signature Expressions (Modules)
     // ******************************************************** //
 
-    _sigexp: $ => choice(
-      $.sig_sigexp,
-      $.sigid_sigexp,
-      $.wheretype_sigexp,
-    ),
+    _sigexp: ($) => choice($.sig_sigexp, $.sigid_sigexp, $.wheretype_sigexp),
 
-    sig_sigexp: $ => seq(
-      'sig',
-      repeat(choice(';', field('spec', $._spec))),
-      'end',
-    ),
-    sigid_sigexp: $ => $.sigid,
-    wheretype_sigexp: $ => seq(
-      $._sigexp,
-      'where',
-      mkSepBy1('and', seq(
-        'type',
-        optional($.tyvarseq),
-        $.longtycon,
-        '=',
-        $._ty,
-      )),
-    ),
+    sig_sigexp: ($) => seq("sig", repeat(choice(";", field("spec", $._spec))), "end"),
+    sigid_sigexp: ($) => $.sigid,
+    wheretype_sigexp: ($) =>
+      seq($._sigexp, "where", mkSepBy1("and", seq("type", optional($.tyvarseq), $.longtycon, "=", $._ty))),
 
-    _sigdec: $ => choice(
-      $.signature_sigdec,
-    ),
-    signature_sigdec: $ => seq('signature', $._sigbind),
-    _sigbind: $ => mkSepBy1('and', $.sigbind),
-    sigbind: $ => seq(
-      field('name', $.sigid),
-      '=',
-      field('def', $._sigexp),
-    ),
+    _sigdec: ($) => choice($.signature_sigdec),
+    signature_sigdec: ($) => seq("signature", $._sigbind),
+    _sigbind: ($) => mkSepBy1("and", $.sigbind),
+    sigbind: ($) => seq(field("name", $.sigid), "=", field("def", $._sigexp)),
 
     // ******************************************************** //
     // Specifications (Modules)
     // ******************************************************** //
 
-    _spec: $ => choice(
-      $.val_spec,
-      $.type_spec,
-      $.eqtype_spec,
-      $.datatype_spec,
-      $.datarepl_spec,
-      $.exception_spec,
-      $.structure_spec,
-      $.include_spec,
-      $.sharingtype_spec,
-      $.sharing_spec,
-    ),
+    _spec: ($) =>
+      choice(
+        $.val_spec,
+        $.type_spec,
+        $.eqtype_spec,
+        $.datatype_spec,
+        $.datarepl_spec,
+        $.exception_spec,
+        $.structure_spec,
+        $.include_spec,
+        $.sharingtype_spec,
+        $.sharing_spec,
+      ),
 
-    val_spec: $ => seq('val', $._valdesc),
-    _valdesc: $ => mkSepBy1('and', $.valdesc),
-    valdesc: $ => seq(field('name', $.vid), ':', field('ty', $._ty)),
+    val_spec: ($) => seq("val", $._valdesc),
+    _valdesc: ($) => mkSepBy1("and", $.valdesc),
+    valdesc: ($) => seq(field("name", $.vid), ":", field("ty", $._ty)),
 
-    type_spec: $ => seq('type', choice($._typedesc, $._typbind)),
-    _typedesc: $ => mkSepBy1('and', $.typedesc),
-    typedesc: $ => seq(
-      optional($.tyvarseq),
-      field('name', $.tycon),
-    ),
+    type_spec: ($) => seq("type", choice($._typedesc, $._typbind)),
+    _typedesc: ($) => mkSepBy1("and", $.typedesc),
+    typedesc: ($) => seq(optional($.tyvarseq), field("name", $.tycon)),
 
-    eqtype_spec: $ => seq('eqtype', $._typedesc),
+    eqtype_spec: ($) => seq("eqtype", $._typedesc),
 
-    datatype_spec: $ => seq(
-      'datatype',
-      $._datdesc,
-      ifExtOpt('sigWithtype', seq('withtype', field('withtype', $._typbind))),
-    ),
-    _datdesc: $ => mkSepBy1('and', $.datdesc),
-    datdesc: $ => seq(
-      optional($.tyvarseq),
-      field('name', $.tycon),
-      '=',
-      field('def', $._condesc),
-    ),
-    _condesc: $ => seq(optBar, mkSepBy1('|', $.condesc)),
-    condesc: $ => seq(
-      field('name', $.vid),
-      optional(seq('of', field('ty', $._ty))),
-    ),
+    datatype_spec: ($) =>
+      seq("datatype", $._datdesc, ifExtOpt("sigWithtype", seq("withtype", field("withtype", $._typbind)))),
+    _datdesc: ($) => mkSepBy1("and", $.datdesc),
+    datdesc: ($) => seq(optional($.tyvarseq), field("name", $.tycon), "=", field("def", $._condesc)),
+    _condesc: ($) => seq(optBar, mkSepBy1("|", $.condesc)),
+    condesc: ($) => seq(field("name", $.vid), optional(seq("of", field("ty", $._ty)))),
 
-    datarepl_spec: $ => seq(
-      'datatype',
-      field('name', $.tycon),
-      '=',
-      'datatype',
-      field('def', $.longtycon),
-    ),
+    datarepl_spec: ($) => seq("datatype", field("name", $.tycon), "=", "datatype", field("def", $.longtycon)),
 
-    exception_spec: $ => seq('exception', $._exdesc),
-    _exdesc: $ => mkSepBy1('and', $.exdesc),
-    exdesc: $ => seq(
-      field('name', $.vid),
-      optional(seq('of', field('ty', $._ty))),
-    ),
+    exception_spec: ($) => seq("exception", $._exdesc),
+    _exdesc: ($) => mkSepBy1("and", $.exdesc),
+    exdesc: ($) => seq(field("name", $.vid), optional(seq("of", field("ty", $._ty)))),
 
-    structure_spec: $ => seq('structure', $._strdesc),
-    _strdesc: $ => mkSepBy1('and', $.strdesc),
-    strdesc: $ => seq(field('name', $.strid), ':', field('sig', $._sigexp)),
+    structure_spec: ($) => seq("structure", $._strdesc),
+    _strdesc: ($) => mkSepBy1("and", $.strdesc),
+    strdesc: ($) => seq(field("name", $.strid), ":", field("sig", $._sigexp)),
 
-    include_spec: $ => seq('include', choice($._sigexp, seq($.sigid, repeat1($.sigid)))),
+    include_spec: ($) => seq("include", choice($._sigexp, seq($.sigid, repeat1($.sigid)))),
 
-    sharingtype_spec: $ => seq('sharing', 'type', mkSepBy2('=', $.longtycon)),
+    sharingtype_spec: ($) => seq("sharing", "type", mkSepBy2("=", $.longtycon)),
 
-    sharing_spec: $ => seq('sharing', mkSepBy2('=', $.longstrid)),
+    sharing_spec: ($) => seq("sharing", mkSepBy2("=", $.longstrid)),
 
     // ******************************************************** //
     // Functors (Modules)
     // ******************************************************** //
 
-    _fctdec: $ => choice(
-      $.functor_fctdec,
-    ),
-    functor_fctdec: $ => seq('functor', $._fctbind),
-    _fctbind: $ => mkSepBy1('and', $.fctbind),
-    fctbind: $ => seq(
-      field('name', $.fctid),
-      '(',
-      field('arg',
-        choice(
-          seq($.strid, ':', $._sigexp),
-          repeat(choice(';', $._spec)),
-        ),
+    _fctdec: ($) => choice($.functor_fctdec),
+    functor_fctdec: ($) => seq("functor", $._fctbind),
+    _fctbind: ($) => mkSepBy1("and", $.fctbind),
+    fctbind: ($) =>
+      seq(
+        field("name", $.fctid),
+        "(",
+        field("arg", choice(seq($.strid, ":", $._sigexp), repeat(choice(";", $._spec)))),
+        ")",
+        optional(seq(choice(":", ":>"), field("sig", $._sigexp))),
+        "=",
+        field("def", $._strexp),
       ),
-      ')',
-      optional(seq(choice(':', ':>'), field('sig', $._sigexp))),
-      '=',
-      field('def', $._strexp),
-    ),
 
     // ******************************************************** //
     // Topdecs
     // ******************************************************** //
 
-    _topdec: $ => choice(
-      $._strdec,
-      $._sigdec,
-      $._fctdec,
-    ),
+    _topdec: ($) => choice($._strdec, $._sigdec, $._fctdec),
 
     // ******************************************************** //
     // Programs
     // ******************************************************** //
 
-    _program: $ => seq(
-      choice(repeat1($._topdec), $._exp),
-      optional(seq(';', optional($._program))),
-    ),
-
+    _program: ($) => seq(choice(repeat1($._topdec), $._exp), optional(seq(";", optional($._program)))),
   },
 });

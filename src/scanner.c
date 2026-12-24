@@ -6,25 +6,30 @@ enum TokenType {
   LINE_COMMENT,
 };
 
-void * tree_sitter_sml_external_scanner_create() {
+void * tree_sitter_sml_external_scanner_create(void) {
   return NULL;
 }
 
-void tree_sitter_sml_external_scanner_destroy(__attribute__ ((unused)) void *payload) {
-  return;
+void tree_sitter_sml_external_scanner_destroy(void *payload) {
+  (void)payload;
 }
 
-unsigned tree_sitter_sml_external_scanner_serialize(__attribute__ ((unused)) void *payload, __attribute__ ((unused)) char *buffer) {
+unsigned tree_sitter_sml_external_scanner_serialize(void *payload, char *buffer) {
+  (void)payload;
+  (void)buffer;
   return 0;
 }
 
-void tree_sitter_sml_external_scanner_deserialize(__attribute__ ((unused)) void *payload, __attribute__ ((unused)) const char *buffer, __attribute__ ((unused)) unsigned length) {
-  return;
+void tree_sitter_sml_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+  (void)payload;
+  (void)buffer;
+  (void)length;
 }
 
 bool tree_sitter_sml_external_scanner_finish_line_comment(TSLexer *lexer) {
   while (true) {
-    if (lexer->eof(lexer)) return false;
+    // A line comment on the last line needs no newline.
+    if (lexer->eof(lexer)) return true;
     switch (lexer->lookahead) {
     case '\n':
       lexer->advance(lexer, false);
@@ -125,7 +130,8 @@ bool tree_sitter_sml_external_scanner_scan_comment(TSLexer *lexer, bool block_co
   }
 }
 
-bool tree_sitter_sml_external_scanner_scan(__attribute__ ((unused)) void *payload, TSLexer *lexer, const bool *valid_symbols) {
+bool tree_sitter_sml_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+  (void)payload;
   if (valid_symbols[BLOCK_COMMENT] || valid_symbols[LINE_COMMENT]) {
     return tree_sitter_sml_external_scanner_scan_comment(lexer, valid_symbols[BLOCK_COMMENT], valid_symbols[LINE_COMMENT]);
   } else {
