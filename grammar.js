@@ -237,6 +237,9 @@ module.exports = grammar({
   inline: ($) => [],
 
   conflicts: ($) => [
+    // `x <+> y`: only the token after `<+>` tells an infix definition from a prefix one.
+    [$.vid, $._symbolic_vid],
+    [$.longvid, $.fmrule],
     [
       // Two tokens of lookahead required.
       $.wheretype_sigexp,
@@ -300,7 +303,7 @@ module.exports = grammar({
   },
 
   rules: {
-    source_file: ($) => optional($._program),
+    source_file: ($) => seq(repeat(";"), optional($._program)),
 
     comment: ($) => choice($.block_comment, ifExtAlt("lineComment", $.line_comment)),
 
@@ -327,6 +330,7 @@ module.exports = grammar({
     tyvar: ($) => choice($._primeAlphaNumeric_ident),
     tyvarseq: ($) => mkSeq($.tyvar),
     vid: ($) => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
+    _symbolic_vid: ($) => $._symbolic_ident,
     longvid: ($) => seq(repeat(seq($.strid, ".")), $.vid),
     tycon: ($) => choice($._alphaAlphaNumeric_ident, $._symbolic_ident),
     longtycon: ($) => seq(repeat(seq($.strid, ".")), $.tycon),
@@ -349,6 +353,19 @@ module.exports = grammar({
         $.sequence_exp,
         $.let_exp,
         $.paren_exp,
+        $.prim_exp,
+      ),
+
+    // MLton's built-in primitive and foreign function expressions.
+    prim_exp: ($) =>
+      seq(
+        choice("_address", "_build_const", "_command_line_const", "_const", "_export", "_import", "_prim", "_symbol"),
+        choice(field("name", $.string_scon), "*"),
+        repeat(field("attribute", $.vid)),
+        ":",
+        field("ty", $._ty),
+        optional(seq("=", field("def", choice($._scon, $.longvid)))),
+        ";",
       ),
 
     scon_exp: ($) => $._scon,
@@ -451,12 +468,25 @@ module.exports = grammar({
         $.infix_dec,
         $.infixr_dec,
         $.nonfix_dec,
+        $.overload_dec,
+      ),
+
+    // Used by the MLton Basis Library.
+    overload_dec: ($) =>
+      seq(
+        "_overload",
+        optional(/[0-9]+/),
+        field("name", $.vid),
+        ":",
+        field("ty", $._ty),
+        "as",
+        mkSepBy1("and", $.longvid),
       ),
 
     do_dec: ($) => seq("do", $._exp),
 
-    val_dec: ($) => seq("val", optional("rec"), optional($.tyvarseq), $._valbind),
-    _valbind: ($) => mkSepBy1("and", $.valbind),
+    val_dec: ($) => seq("val", choice(seq(optional("rec"), optional($.tyvarseq)), seq($.tyvarseq, "rec")), $._valbind),
+    _valbind: ($) => seq($.valbind, repeat(seq("and", optional("rec"), $.valbind))),
     valbind: ($) => seq(field("pat", $._pat), "=", field("def", $._exp)),
 
     fun_dec: ($) => seq("fun", optional($.tyvarseq), $._fvalbind),
@@ -466,9 +496,14 @@ module.exports = grammar({
     fmrule: ($) =>
       seq(
         choice(
-          prec(2, seq(optional("op"), field("name", $.vid), repeat1(field("arg", $._atpat)))),
-          prec(
+          seq(optional("op"), field("name", $.vid), repeat1(field("arg", $._atpat))),
+          // A symbolic identifier in second position is an infix operator being defined.
+          prec.dynamic(
             2,
+            seq(field("argl", $._atpat), field("name", alias($._symbolic_vid, $.vid)), field("argr", $._atpat)),
+          ),
+          prec.dynamic(
+            1,
             seq(
               "(",
               field("argl", $._atpat),
@@ -478,7 +513,7 @@ module.exports = grammar({
               repeat(field("arg", $._atpat)),
             ),
           ),
-          prec(0, seq(field("argl", $._atpat), field("name", $.vid), field("argr", $._atpat))),
+          prec.dynamic(-1, seq(field("argl", $._atpat), field("name", $.vid), field("argr", $._atpat))),
         ),
         optional(seq(":", field("ty", $._ty))),
         "=",
@@ -634,10 +669,14 @@ module.exports = grammar({
     strid_strexp: ($) => $.longstrid,
     constr_strexp: ($) => seq($._strexp, choice(":", ":>"), $._sigexp),
     fctapp_strexp: ($) =>
-      seq(field("name", $.fctid), "(", field("arg", choice($._strexp, repeat(choice(";", $._strdec)))), ")"),
+      seq(
+        field("name", $.fctid),
+        repeat1(seq("(", field("arg", choice($._strexp, repeat(choice(";", $._strdec)))), ")")),
+      ),
     let_strexp: ($) => seq("let", repeat(choice(";", field("dec", $._strdec))), "in", field("body", $._strexp), "end"),
 
-    _strdec: ($) => choice($._dec_no_local, $.structure_strdec, $.local_strdec),
+    // SML/NJ allows functors inside structures.
+    _strdec: ($) => choice($._dec_no_local, $.structure_strdec, $.local_strdec, $._fctdec),
 
     structure_strdec: ($) => seq("structure", $._strbind),
     _strbind: ($) => mkSepBy1("and", $.strbind),
@@ -652,9 +691,9 @@ module.exports = grammar({
     local_strdec: ($) =>
       seq(
         "local",
-        repeat(choice(";", field("dec", $._strdec))),
+        repeat(choice(";", field("dec", $._topdec))),
         "in",
-        repeat(choice(";", field("body", $._strdec))),
+        repeat(choice(";", field("body", $._topdec))),
         "end",
       ),
 
@@ -667,7 +706,18 @@ module.exports = grammar({
     sig_sigexp: ($) => seq("sig", repeat(choice(";", field("spec", $._spec))), "end"),
     sigid_sigexp: ($) => $.sigid,
     wheretype_sigexp: ($) =>
-      seq($._sigexp, "where", mkSepBy1("and", seq("type", optional($.tyvarseq), $.longtycon, "=", $._ty))),
+      seq(
+        $._sigexp,
+        "where",
+        mkSepBy1(
+          "and",
+          choice(
+            seq("type", optional($.tyvarseq), $.longtycon, "=", $._ty),
+            // SML/NJ: `where S = T` shares a whole structure.
+            seq($.longstrid, "=", $.longstrid),
+          ),
+        ),
+      ),
 
     _sigdec: ($) => choice($.signature_sigdec),
     signature_sigdec: ($) => seq("signature", $._sigbind),
@@ -717,11 +767,13 @@ module.exports = grammar({
 
     structure_spec: ($) => seq("structure", $._strdesc),
     _strdesc: ($) => mkSepBy1("and", $.strdesc),
-    strdesc: ($) => seq(field("name", $.strid), ":", field("sig", $._sigexp)),
+    strdesc: ($) =>
+      seq(field("name", $.strid), ":", field("sig", $._sigexp), optional(seq("=", field("def", $.longstrid)))),
 
     include_spec: ($) => seq("include", choice($._sigexp, seq($.sigid, repeat1($.sigid)))),
 
-    sharingtype_spec: ($) => seq("sharing", "type", mkSepBy2("=", $.longtycon)),
+    // SML/NJ also joins several constraints with `and type`.
+    sharingtype_spec: ($) => seq("sharing", mkSepBy1("and", seq("type", mkSepBy2("=", $.longtycon)))),
 
     sharing_spec: ($) => seq("sharing", mkSepBy2("=", $.longstrid)),
 
@@ -733,26 +785,33 @@ module.exports = grammar({
     functor_fctdec: ($) => seq("functor", $._fctbind),
     _fctbind: ($) => mkSepBy1("and", $.fctbind),
     fctbind: ($) =>
-      seq(
-        field("name", $.fctid),
-        "(",
-        field("arg", choice(seq($.strid, ":", $._sigexp), repeat(choice(";", $._spec)))),
-        ")",
-        optional(seq(choice(":", ":>"), field("sig", $._sigexp))),
-        "=",
-        field("def", $._strexp),
+      choice(
+        seq(
+          field("name", $.fctid),
+          repeat1(seq("(", field("arg", choice(seq($.strid, ":", $._sigexp), repeat(choice(";", $._spec)))), ")")),
+          optional(seq(choice(":", ":>"), field("sig", $._sigexp))),
+          "=",
+          field("def", $._strexp),
+        ),
+        // SML/NJ: a functor alias or partial application.
+        seq(
+          field("name", $.fctid),
+          "=",
+          field("def", $.fctid),
+          repeat(seq("(", field("arg", choice($._strexp, repeat(choice(";", $._strdec)))), ")")),
+        ),
       ),
 
     // ******************************************************** //
     // Topdecs
     // ******************************************************** //
 
-    _topdec: ($) => choice($._strdec, $._sigdec, $._fctdec),
+    _topdec: ($) => choice($._strdec, $._sigdec),
 
     // ******************************************************** //
     // Programs
     // ******************************************************** //
 
-    _program: ($) => seq(choice(repeat1($._topdec), $._exp), optional(seq(";", optional($._program)))),
+    _program: ($) => seq(choice(repeat1($._topdec), $._exp), optional(seq(repeat1(";"), optional($._program)))),
   },
 });

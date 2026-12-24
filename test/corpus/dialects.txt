@@ -1,0 +1,192 @@
+===================================
+Repeated top-level semicolons
+===================================
+
+;
+val x = 1 ;;
+;
+val y = 2
+
+---
+
+(source_file
+  (val_dec (valbind (vid_pat (longvid (vid))) (scon_exp (integer_scon))))
+  (val_dec (valbind (vid_pat (longvid (vid))) (scon_exp (integer_scon)))))
+
+===================================
+Type variables before rec, and rec after and
+===================================
+
+val 'a rec f = g
+and rec h = i
+
+---
+
+(source_file
+  (val_dec
+    (tyvarseq (tyvar))
+    (valbind (vid_pat (longvid (vid))) (vid_exp (longvid (vid))))
+    (valbind (vid_pat (longvid (vid))) (vid_exp (longvid (vid))))))
+
+===================================
+Signatures and functors inside local
+===================================
+
+local
+  val x = 1
+in
+  signature S = sig end
+  functor F () = struct end
+end
+
+---
+
+(source_file
+  (local_strdec
+    (val_dec (valbind (vid_pat (longvid (vid))) (scon_exp (integer_scon))))
+    (signature_sigdec (sigbind (sigid) (sig_sigexp)))
+    (functor_fctdec (fctbind (fctid) (struct_strexp)))))
+
+===================================
+Structure sharing and definitional specifications
+===================================
+
+signature S = sig
+  structure A : T = B.C
+  structure D : T where E = F.G and type t = int
+  sharing type a = b and type c = d
+end
+
+---
+
+(source_file
+  (signature_sigdec
+    (sigbind
+      (sigid)
+      (sig_sigexp
+        (structure_spec
+          (strdesc (strid) (sigid_sigexp (sigid)) (longstrid (strid) (strid))))
+        (structure_spec
+          (strdesc
+            (strid)
+            (wheretype_sigexp
+              (sigid_sigexp (sigid))
+              (longstrid (strid))
+              (longstrid (strid) (strid))
+              (longtycon (tycon))
+              (tycon_ty (longtycon (tycon))))))
+        (sharingtype_spec
+          (longtycon (tycon))
+          (longtycon (tycon))
+          (longtycon (tycon))
+          (longtycon (tycon)))))))
+
+===================================
+Functor aliases and curried functors
+===================================
+
+functor M = N
+functor P = Q (val y = 1)
+functor F (X : S) (val y : int) = struct end
+structure A = F (X) (val y = 1)
+
+---
+
+(source_file
+  (functor_fctdec (fctbind (fctid) (fctid)))
+  (functor_fctdec
+    (fctbind
+      (fctid)
+      (fctid)
+      (val_dec (valbind (vid_pat (longvid (vid))) (scon_exp (integer_scon))))))
+  (functor_fctdec
+    (fctbind
+      (fctid)
+      (strid)
+      (sigid_sigexp (sigid))
+      (val_spec (valdesc (vid) (tycon_ty (longtycon (tycon)))))
+      (struct_strexp)))
+  (structure_strdec
+    (strbind
+      (strid)
+      (fctapp_strexp
+        (fctid)
+        (strid_strexp (longstrid (strid)))
+        (val_dec (valbind (vid_pat (longvid (vid))) (scon_exp (integer_scon))))))))
+
+===================================
+MLton primitives and overloads
+===================================
+
+val a = _import "f" private reentrant : int -> unit;
+val b = _import * : p -> int -> unit;
+val c = _command_line_const "n" : bool = false;
+_overload 2 + : 'a * 'a -> 'a as I.+ and W.+
+
+---
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat (longvid (vid)))
+      (prim_exp
+        (string_scon)
+        (vid)
+        (vid)
+        (fn_ty (tycon_ty (longtycon (tycon))) (tycon_ty (longtycon (tycon)))))))
+  (val_dec
+    (valbind
+      (vid_pat (longvid (vid)))
+      (prim_exp
+        (fn_ty
+          (tycon_ty (longtycon (tycon)))
+          (fn_ty (tycon_ty (longtycon (tycon))) (tycon_ty (longtycon (tycon))))))))
+  (val_dec
+    (valbind
+      (vid_pat (longvid (vid)))
+      (prim_exp
+        (string_scon)
+        (tycon_ty (longtycon (tycon)))
+        (longvid (vid)))))
+  (overload_dec
+    (vid)
+    (fn_ty
+      (tuple_ty (tyvar_ty (tyvar)) (tyvar_ty (tyvar)))
+      (tyvar_ty (tyvar)))
+    (longvid (strid) (vid))
+    (longvid (strid) (vid))))
+
+===================================
+Symbolic infix definitions
+===================================
+
+fun x <+> y = x
+  | [] <+> ys = ys
+fun (a :: b) ++ c = c
+
+---
+
+(source_file
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid_pat (longvid (vid)))
+        (vid)
+        (vid_pat (longvid (vid)))
+        (vid_exp (longvid (vid))))
+      (fmrule
+        (list_pat)
+        (vid)
+        (vid_pat (longvid (vid)))
+        (vid_exp (longvid (vid))))))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (paren_pat
+          (app_pat
+            (vid_pat (longvid (vid)))
+            (vid_pat (longvid (vid)))
+            (vid_pat (longvid (vid)))))
+        (vid)
+        (vid_pat (longvid (vid)))
+        (vid_exp (longvid (vid)))))))

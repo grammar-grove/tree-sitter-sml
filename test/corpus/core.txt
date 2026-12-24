@@ -165,10 +165,10 @@ fun (x ++ y) z : int = z
   (fun_dec
     (fvalbind
       (fmrule
-        (vid)
         (vid_pat
           (longvid
             (vid)))
+        (vid)
         (vid_pat
           (longvid
             (vid)))

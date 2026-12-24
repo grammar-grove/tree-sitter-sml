@@ -16,6 +16,9 @@ struct
   (*  ^ definition.function *)
     | area (Square s) = s * s
 
+  fun a <+> b = a
+  (*    ^ definition.function *)
+
   exception NotFound
   (*        ^ definition.constructor *)
 end

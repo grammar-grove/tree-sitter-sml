@@ -48,6 +48,10 @@
         "named": true
       },
       {
+        "type": "overload_dec",
+        "named": true
+      },
+      {
         "type": "type_dec",
         "named": true
       },
@@ -103,6 +107,10 @@
       },
       {
         "type": "paren_exp",
+        "named": true
+      },
+      {
+        "type": "prim_exp",
         "named": true
       },
       {
@@ -320,6 +328,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "_fctdec",
+        "named": true
+      },
+      {
         "type": "abstype_dec",
         "named": true
       },
@@ -361,6 +373,10 @@
       },
       {
         "type": "open_dec",
+        "named": true
+      },
+      {
+        "type": "overload_dec",
         "named": true
       },
       {
@@ -407,10 +423,6 @@
     "type": "_topdec",
     "named": true,
     "subtypes": [
-      {
-        "type": "_fctdec",
-        "named": true
-      },
       {
         "type": "_sigdec",
         "named": true
@@ -509,6 +521,10 @@
         },
         {
           "type": "paren_exp",
+          "named": true
+        },
+        {
+          "type": "prim_exp",
           "named": true
         },
         {
@@ -1246,6 +1262,14 @@
             "named": true
           },
           {
+            "type": "_strdec",
+            "named": true
+          },
+          {
+            "type": "_strexp",
+            "named": true
+          },
+          {
             "type": "strid",
             "named": true
           }
@@ -1257,6 +1281,10 @@
         "types": [
           {
             "type": "_strexp",
+            "named": true
+          },
+          {
+            "type": "fctid",
             "named": true
           }
         ]
@@ -1815,7 +1843,7 @@
         "required": false,
         "types": [
           {
-            "type": "_strdec",
+            "type": "_topdec",
             "named": true
           }
         ]
@@ -1825,7 +1853,7 @@
         "required": false,
         "types": [
           {
-            "type": "_strdec",
+            "type": "_topdec",
             "named": true
           }
         ]
@@ -1935,6 +1963,42 @@
     }
   },
   {
+    "type": "overload_dec",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "vid",
+            "named": true
+          }
+        ]
+      },
+      "ty": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_ty",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "longvid",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "paren_exp",
     "named": true,
     "fields": {},
@@ -1996,6 +2060,56 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "prim_exp",
+    "named": true,
+    "fields": {
+      "attribute": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "vid",
+            "named": true
+          }
+        ]
+      },
+      "def": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_scon",
+            "named": true
+          },
+          {
+            "type": "longvid",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string_scon",
+            "named": true
+          }
+        ]
+      },
+      "ty": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_ty",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2305,6 +2419,16 @@
     "type": "strdesc",
     "named": true,
     "fields": {
+      "def": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "longstrid",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -2855,6 +2979,10 @@
           "named": true
         },
         {
+          "type": "longstrid",
+          "named": true
+        },
+        {
           "type": "longtycon",
           "named": true
         },
@@ -2927,6 +3055,42 @@
   },
   {
     "type": "]",
+    "named": false
+  },
+  {
+    "type": "_address",
+    "named": false
+  },
+  {
+    "type": "_build_const",
+    "named": false
+  },
+  {
+    "type": "_command_line_const",
+    "named": false
+  },
+  {
+    "type": "_const",
+    "named": false
+  },
+  {
+    "type": "_export",
+    "named": false
+  },
+  {
+    "type": "_import",
+    "named": false
+  },
+  {
+    "type": "_overload",
+    "named": false
+  },
+  {
+    "type": "_prim",
+    "named": false
+  },
+  {
+    "type": "_symbol",
     "named": false
   },
   {

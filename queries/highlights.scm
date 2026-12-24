@@ -17,6 +17,7 @@
  ;; Reserved Words Modules
  "eqtype" "functor" "include" "sharing" "sig" "signature" "struct"
  "structure" "where"
+ "_address" "_build_const" "_command_line_const" "_const" "_export" "_import" "_overload" "_prim" "_symbol"
 ] @keyword
 
 ;; Because tree-sitter uses context-sensitive scanning, a reserved word can be
