@@ -5618,6 +5618,10 @@
     {
       "type": "SYMBOL",
       "name": "line_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_unterminated_comment"
     }
   ],
   "inline": [],

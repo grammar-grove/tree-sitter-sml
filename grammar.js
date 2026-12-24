@@ -217,7 +217,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s+/, $.block_comment, ...ifExtElse("lineComment", [$.line_comment], [])],
 
-  externals: ($) => [$.block_comment, $.line_comment],
+  externals: ($) => [$.block_comment, $.line_comment, $._unterminated_comment],
 
   supertypes: ($) => [
     $._scon,

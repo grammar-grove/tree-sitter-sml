@@ -4,6 +4,7 @@
 enum TokenType {
   BLOCK_COMMENT,
   LINE_COMMENT,
+  UNTERMINATED_COMMENT,
 };
 
 void * tree_sitter_sml_external_scanner_create(void) {
@@ -116,9 +117,11 @@ bool tree_sitter_sml_external_scanner_scan_comment(TSLexer *lexer, bool block_co
         if (tree_sitter_sml_external_scanner_finish_block_comment(lexer, line_comment)) {
           lexer->result_symbol = BLOCK_COMMENT;
           return true;
-        } else {
-          return false;
         }
+        // Rejecting would rescan to the end of input from every later `(*`, which is quadratic. No rule accepts this
+        // token, so it is still a parse error.
+        lexer->result_symbol = UNTERMINATED_COMMENT;
+        return true;
       } else {
         return false;
       }
