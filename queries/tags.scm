@@ -12,6 +12,9 @@
 (sigbind
   name: (sigid) @name) @definition.interface
 
+(funsigbind
+  name: (sigid) @name) @definition.interface
+
 (datbind
   name: (tycon) @name) @definition.type
 

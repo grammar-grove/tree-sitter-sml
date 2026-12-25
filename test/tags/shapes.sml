@@ -36,3 +36,6 @@ struct
   val f = S.area
   (*  ^ definition.variable *)
 end
+
+funsig MAKE_SHAPE (S : SHAPE) = sig end
+(*     ^ definition.interface *)
