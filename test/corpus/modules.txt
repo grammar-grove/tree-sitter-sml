@@ -202,3 +202,37 @@ structure I = let structure J = G (Foo) in J end
         (strid_strexp
           (longstrid
             (strid)))))))
+
+================================================================================
+Higher-order functor specifications
+================================================================================
+
+signature S = sig
+  functor F (structure A : T) : U
+end
+funsig G (X : T) = sig end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (signature_sigdec
+    (sigbind
+      (sigid)
+      (sig_sigexp
+        (functor_spec
+          (fctdesc
+            (fctid)
+            (structure_spec
+              (strdesc
+                (strid)
+                (sigid_sigexp
+                  (sigid))))
+            (sigid_sigexp
+              (sigid)))))))
+  (funsig_sigdec
+    (funsigbind
+      (sigid)
+      (strid)
+      (sigid_sigexp
+        (sigid))
+      (sig_sigexp))))

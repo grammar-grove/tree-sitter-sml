@@ -1811,16 +1811,11 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "rec"
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "STRING",
+                    "value": "rec"
+                  }
                 },
                 {
                   "type": "CHOICE",
@@ -2112,6 +2107,101 @@
                     "content": {
                       "type": "SYMBOL",
                       "name": "_atpat"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 2,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "argl",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_atpat"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_infix_definition_name"
+                      },
+                      "named": true,
+                      "value": "vid"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "argr",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_atpat"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "("
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "argl",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_atpat"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_infix_definition_name"
+                      },
+                      "named": true,
+                      "value": "vid"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "argr",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_atpat"
+                    }
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ")"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "FIELD",
+                      "name": "arg",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_atpat"
+                      }
                     }
                   }
                 ]
@@ -2910,8 +3000,13 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "vid"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_infix_name"
+            },
+            "named": true,
+            "value": "vid"
           }
         }
       ]
@@ -2938,8 +3033,13 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "vid"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_infix_name"
+            },
+            "named": true,
+            "value": "vid"
           }
         }
       ]
@@ -2954,8 +3054,13 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "vid"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonfix_name"
+            },
+            "named": true,
+            "value": "vid"
           }
         }
       ]
@@ -4852,6 +4957,87 @@
         {
           "type": "SYMBOL",
           "name": "signature_sigdec"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "funsig_sigdec"
+        }
+      ]
+    },
+    "funsig_sigdec": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "funsig"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "BLANK"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "BLANK"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "funsigbind"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "and"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "funsigbind"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "funsigbind": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "sigid"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_fctparam"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "FIELD",
+          "name": "def",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_sigexp"
+          }
         }
       ]
     },
@@ -4971,6 +5157,10 @@
         {
           "type": "SYMBOL",
           "name": "sharing_spec"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "functor_spec"
         }
       ]
     },
@@ -5562,6 +5752,138 @@
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "functor_spec": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "functor"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "BLANK"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "BLANK"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "fctdesc"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "and"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "fctdesc"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fctdesc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "fctid"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_fctparam"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "FIELD",
+          "name": "sig",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_sigexp"
+          }
+        }
+      ]
+    },
+    "_fctparam": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "arg",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "strid"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ":"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_sigexp"
+                  }
+                ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ";"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_spec"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
@@ -6167,6 +6489,18 @@
     {
       "type": "SYMBOL",
       "name": "_unterminated_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_nonfix_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_definition_name"
     }
   ],
   "inline": [],

@@ -254,6 +254,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "funsig_sigdec",
+        "named": true
+      },
+      {
         "type": "signature_sigdec",
         "named": true
       }
@@ -295,6 +299,10 @@
       },
       {
         "type": "exception_spec",
+        "named": true
+      },
+      {
+        "type": "functor_spec",
         "named": true
       },
       {
@@ -1312,6 +1320,58 @@
     }
   },
   {
+    "type": "fctdesc",
+    "named": true,
+    "fields": {
+      "arg": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ":",
+            "named": false
+          },
+          {
+            "type": ";",
+            "named": false
+          },
+          {
+            "type": "_sigexp",
+            "named": true
+          },
+          {
+            "type": "_spec",
+            "named": true
+          },
+          {
+            "type": "strid",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "fctid",
+            "named": true
+          }
+        ]
+      },
+      "sig": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_sigexp",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "fctid",
     "named": true,
     "fields": {}
@@ -1560,6 +1620,88 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "functor_spec",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "fctdesc",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "funsig_sigdec",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "funsigbind",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "funsigbind",
+    "named": true,
+    "fields": {
+      "arg": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ":",
+            "named": false
+          },
+          {
+            "type": ";",
+            "named": false
+          },
+          {
+            "type": "_sigexp",
+            "named": true
+          },
+          {
+            "type": "_spec",
+            "named": true
+          },
+          {
+            "type": "strid",
+            "named": true
+          }
+        ]
+      },
+      "def": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_sigexp",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sigid",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -3156,6 +3298,10 @@
   },
   {
     "type": "functor",
+    "named": false
+  },
+  {
+    "type": "funsig",
     "named": false
   },
   {

@@ -35,17 +35,17 @@ pins commits by SHA.
 
 Standard ML '97, plus common Successor ML, SML/NJ and MLton forms: line comments `(*)`, record punning and
 extension, or-patterns, vectors, `signature` and `functor` inside `local`, `where S = T`, definitional structure
-specifications, curried and aliased functors, and MLton's `_prim`/`_import`/`_overload` family.
+specifications, curried and aliased functors, SML/NJ higher-order functor specifications and `funsig`, and MLton's
+`_prim`/`_import`/`_overload` family.
 
 ## Known limitations
 
-- Infix status is not tracked, because `infix` declarations change how later code groups. Expressions and patterns
-  are flat applications, and a clause defining an alphanumeric infix function (`fun a oo b`) is read as a prefix
-  definition of `a`. Symbolic operators (`fun a ++ b`) are recognised.
-- SML/NJ higher-order functor specifications (`functor F (...) : SIG` inside a signature) and `funsig` are not
-  parsed: they are a module system of their own, used by very little code.
-- SML/NJ's internal `overload` declaration, and ML-Lex, ML-Yacc and ML-Antlr templates with `@placeholder@`
-  markers, are not Standard ML.
+- Infix status is only partly tracked. A clause `fun a oo b` defines `oo` when an earlier `infix` or `infixr` in the
+  same file declared it; an alphanumeric name made infix only in another file is read as a prefix definition of `a`.
+  Declarations are not scoped by `local` or `let` (only `nonfix` removes a name), and the scanner keeps about 1024
+  bytes of names. Expressions and patterns are flat applications, because precedence depends on those declarations.
+- SML/NJ's internal `overload` declaration and its pre-1997 `abstraction`, Moscow ML's `prim_val`, HOL4's script
+  syntax, and ML-Lex, ML-Yacc and ML-Antlr templates with `@placeholder@` markers are not Standard ML.
 
 ## License
 

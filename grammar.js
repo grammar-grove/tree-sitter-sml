@@ -217,7 +217,14 @@ module.exports = grammar({
 
   extras: ($) => [/\s+/, $.block_comment, ...ifExtElse("lineComment", [$.line_comment], [])],
 
-  externals: ($) => [$.block_comment, $.line_comment, $._unterminated_comment],
+  externals: ($) => [
+    $.block_comment,
+    $.line_comment,
+    $._unterminated_comment,
+    $._infix_name,
+    $._nonfix_name,
+    $._infix_definition_name,
+  ],
 
   supertypes: ($) => [
     $._scon,
@@ -485,7 +492,7 @@ module.exports = grammar({
 
     do_dec: ($) => seq("do", $._exp),
 
-    val_dec: ($) => seq("val", choice(seq(optional("rec"), optional($.tyvarseq)), seq($.tyvarseq, "rec")), $._valbind),
+    val_dec: ($) => seq("val", choice(seq(repeat("rec"), optional($.tyvarseq)), seq($.tyvarseq, "rec")), $._valbind),
     _valbind: ($) => seq($.valbind, repeat(seq("and", optional("rec"), $.valbind))),
     valbind: ($) => seq(field("pat", $._pat), "=", field("def", $._exp)),
 
@@ -501,6 +508,26 @@ module.exports = grammar({
           prec.dynamic(
             2,
             seq(field("argl", $._atpat), field("name", alias($._symbolic_vid, $.vid)), field("argr", $._atpat)),
+          ),
+          // An identifier that an earlier declaration made infix.
+          prec.dynamic(
+            2,
+            seq(
+              field("argl", $._atpat),
+              field("name", alias($._infix_definition_name, $.vid)),
+              field("argr", $._atpat),
+            ),
+          ),
+          prec.dynamic(
+            1,
+            seq(
+              "(",
+              field("argl", $._atpat),
+              field("name", alias($._infix_definition_name, $.vid)),
+              field("argr", $._atpat),
+              ")",
+              repeat(field("arg", $._atpat)),
+            ),
           ),
           prec.dynamic(
             1,
@@ -555,9 +582,10 @@ module.exports = grammar({
 
     open_dec: ($) => seq("open", repeat1($.longstrid)),
 
-    infix_dec: ($) => seq("infix", optional(/[0-9]/), repeat1($.vid)),
-    infixr_dec: ($) => seq("infixr", optional(/[0-9]/), repeat1($.vid)),
-    nonfix_dec: ($) => seq("nonfix", repeat1($.vid)),
+    // The scanner records the names these declare, to recognise `fun a oo b` later.
+    infix_dec: ($) => seq("infix", optional(/[0-9]/), repeat1(alias($._infix_name, $.vid))),
+    infixr_dec: ($) => seq("infixr", optional(/[0-9]/), repeat1(alias($._infix_name, $.vid))),
+    nonfix_dec: ($) => seq("nonfix", repeat1(alias($._nonfix_name, $.vid))),
 
     // ******************************************************** //
     // Patterns (Core)
@@ -719,7 +747,9 @@ module.exports = grammar({
         ),
       ),
 
-    _sigdec: ($) => choice($.signature_sigdec),
+    _sigdec: ($) => choice($.signature_sigdec, $.funsig_sigdec),
+    funsig_sigdec: ($) => seq("funsig", mkSepBy1("and", $.funsigbind)),
+    funsigbind: ($) => seq(field("name", $.sigid), repeat1($._fctparam), "=", field("def", $._sigexp)),
     signature_sigdec: ($) => seq("signature", $._sigbind),
     _sigbind: ($) => mkSepBy1("and", $.sigbind),
     sigbind: ($) => seq(field("name", $.sigid), "=", field("def", $._sigexp)),
@@ -740,6 +770,7 @@ module.exports = grammar({
         $.include_spec,
         $.sharingtype_spec,
         $.sharing_spec,
+        $.functor_spec,
       ),
 
     val_spec: ($) => seq("val", $._valdesc),
@@ -769,6 +800,11 @@ module.exports = grammar({
     _strdesc: ($) => mkSepBy1("and", $.strdesc),
     strdesc: ($) =>
       seq(field("name", $.strid), ":", field("sig", $._sigexp), optional(seq("=", field("def", $.longstrid)))),
+
+    // SML/NJ higher-order functors.
+    functor_spec: ($) => seq("functor", mkSepBy1("and", $.fctdesc)),
+    fctdesc: ($) => seq(field("name", $.fctid), repeat1($._fctparam), ":", field("sig", $._sigexp)),
+    _fctparam: ($) => seq("(", field("arg", choice(seq($.strid, ":", $._sigexp), repeat(choice(";", $._spec)))), ")"),
 
     include_spec: ($) => seq("include", choice($._sigexp, seq($.sigid, repeat1($.sigid)))),
 

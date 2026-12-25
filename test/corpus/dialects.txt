@@ -190,3 +190,89 @@ fun (a :: b) ++ c = c
         (vid)
         (vid_pat (longvid (vid)))
         (vid_exp (longvid (vid)))))))
+
+================================================================================
+Declared infix names in function clauses
+================================================================================
+
+infix 3 andd
+fun f andd g = f
+infix 4 =
+fun eq x = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (infix_dec
+    (vid))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid)
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_exp
+          (longvid
+            (vid))))))
+  (infix_dec
+    (vid))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid)
+        (vid_pat
+          (longvid
+            (vid)))
+        (scon_exp
+          (integer_scon))))))
+
+================================================================================
+A nonfix name is a prefix definition again
+================================================================================
+
+infix oo
+nonfix oo
+fun a oo b = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (infix_dec
+    (vid))
+  (nonfix_dec
+    (vid))
+  (fun_dec
+    (fvalbind
+      (fmrule
+        (vid)
+        (vid_pat
+          (longvid
+            (vid)))
+        (vid_pat
+          (longvid
+            (vid)))
+        (scon_exp
+          (integer_scon))))))
+
+================================================================================
+Repeated rec
+================================================================================
+
+val rec rec f = fn () => ()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (val_dec
+    (valbind
+      (vid_pat
+        (longvid
+          (vid)))
+      (fn_exp
+        (mrule
+          (unit_pat)
+          (unit_exp))))))

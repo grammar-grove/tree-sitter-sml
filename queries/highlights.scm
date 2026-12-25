@@ -15,7 +15,7 @@
  "local" "nonfix" "of" "op" "open" "orelse" "raise" "rec" "then"
  "type" "val" "with" "withtype" "while"
  ;; Reserved Words Modules
- "eqtype" "functor" "include" "sharing" "sig" "signature" "struct"
+ "eqtype" "functor" "funsig" "include" "sharing" "sig" "signature" "struct"
  "structure" "where"
  "_address" "_build_const" "_command_line_const" "_const" "_export" "_import" "_overload" "_prim" "_symbol"
 ] @keyword
